@@ -71,14 +71,16 @@
   const cards = $$('.ring__card');
   const fitRing = () => {
     const vw = ring.clientWidth, phone = small.matches, far = 1.5 / 2.5;
-    const R = phone ? Math.max(300, vw * .8) : .6 * Math.min(vw, 1900), seen = phone ? Math.max(92, vw * .24) : Math.max(158, Math.min(244, vw * .14)), gap = phone ? 10 : 20;
+    const room = $('h1').getBoundingClientRect().top - ring.getBoundingClientRect().top, // short windows: smaller pictures, so the ring ends above the headline
+      seen = phone ? Math.max(92, vw * .24) : Math.max(120, Math.min(244, Math.max(158, vw * .14), (room - 80) / 1.75)), gap = phone ? 10 : 20, wide = Math.min(vw, 1900);
+    const R = phone ? Math.max(300, vw * .8) : Math.max(.48 * wide, Math.min(.6 * wide, (seen + gap) / far / 2 / Math.sin(Math.PI / shots.length)));
     const n = Math.min(shots.length, Math.round(Math.PI / Math.asin((seen + gap) / far / 2 / R))), w = 2 * R * Math.sin(Math.PI / n) - gap / far, tall = w * far * 5 / 4;
-    const set = { '--rr': R + 'px', '--n': n, '--rw': w + 'px', '--mid': 72 + (phone ? 12 : 0) + tall * (phone ? .55 : .7) + 'px' };
+    const set = { '--rr': R + 'px', '--n': n, '--rw': w + 'px', '--mid': (phone ? 84 : Math.max(68, Math.min(88, room - 8 - tall * 1.4))) + tall * (phone ? .55 : .7) + 'px' };
     for (const k in set) hero.style.setProperty(k, set[k]);
     cards.forEach((c, i) => { const im = c.children; c.style.display = i < n ? '' : 'none'; if (i >= n || im[0].src) return;
       if (light) im[0].src = `assets/ring/s/${shots[i]}.webp`; else ['', '-a', '-b'].forEach((v, k) => { im[k].src = `assets/ring/c/${shots[i]}${v}.webp`; }); });
   };
-  fitRing(); addEventListener('resize', fitRing);
+  fitRing(); addEventListener('resize', fitRing); document.fonts.ready.then(fitRing);
 
   // Her portrait: 86 frames, from looking left, through her photograph (straight at the visitor), to looking right.
   // The cursor picks the moment. Files are fetched once, in the size this screen can show; frames are decoded ahead of

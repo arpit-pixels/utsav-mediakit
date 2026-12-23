@@ -64,7 +64,7 @@ h1 { font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1.04; } h2 { font-size:
 .foot__base { display: flex; justify-content: space-between; gap: 12px 32px; padding: 20px 0 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; } .foot__by a { margin-left: 16px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 4px; } .foot__by a:hover { text-decoration-color: currentColor; }
 
 @media (prefers-reduced-motion: reduce) { .pods__dots .on::after { animation: none !important; } .pod { transition: none; } html { scroll-behavior: auto; } .ring__stage, .ring__card img { animation: none !important; } }
-h1 { font-size: clamp(2.75rem, 5vw, 4.75rem); line-height: 1; } h2 { font-size: clamp(2.75rem, 5vw, 4.625rem); line-height: 1; color: #fff; -webkit-text-stroke: .013em currentColor; }
+h1 { font-size: clamp(2.75rem, min(5vw, 9svh), 4.75rem); line-height: 1; } h2 { font-size: clamp(2.75rem, 5vw, 4.625rem); line-height: 1; color: #fff; -webkit-text-stroke: .013em currentColor; }
 @media (min-width: 901px) and (min-height: 501px) {
   .hero__in { min-height: max(680px, min(100svh, 980px)); align-items: end; padding-bottom: 56px; }
   .hero__copy { display: contents; } .hero__in { grid-template-rows: 1fr auto auto; row-gap: 24px; }
@@ -75,7 +75,7 @@ h1 { font-size: clamp(2.75rem, 5vw, 4.75rem); line-height: 1; } h2 { font-size: 
 .hero::after { content: ""; position: absolute; inset: auto 0 -2px; height: 30%; background: linear-gradient(to top, var(--bg) 8%, transparent); z-index: 2; pointer-events: none; }
 /* the film ring behind her: between the first version and onBlue's. A tight circle, so the frames clearly bend toward the
    viewer at the sides, with onBlue's soft focus and faded edges. main.js (fitRing) sizes it to stay above the words. */
-.hero { --rr: 860px; --n: 16; --rw: 300px; --mid: 264px; --step: calc(360deg / var(--n)); --lap: 200s; }
+.hero { --rr: 860px; --n: 16; --rw: 300px; --mid: 280px; --step: calc(360deg / var(--n)); --lap: 200s; }
 .ring { display: block; position: absolute; z-index: 1; left: 0; top: 0; width: 100%; height: calc(var(--mid) * 2); perspective: calc(var(--rr) * 1.5); pointer-events: none; }
 .ring::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg), rgba(11, 12, 16, .5) 4%, transparent 9%, transparent 91%, rgba(11, 12, 16, .5) 96%, var(--bg)); }
 .ring__stage { position: relative; height: 100%; transform-style: preserve-3d; animation: turn var(--lap) linear infinite; }
