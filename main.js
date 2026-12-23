@@ -12,7 +12,8 @@
   const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.hash === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
   $$('section').forEach(s => seen.observe(s));
 
-  $$('.pod button').forEach(b => b.addEventListener('click', () => {
+  $$('.pod').forEach(pod => pod.addEventListener('click', () => {
+    const b = pod.querySelector('button');
     const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0`; f.allow = 'autoplay; encrypted-media; fullscreen'; f.title = b.getAttribute('aria-label'); b.replaceChildren(f);
   }, { once: true }));
 
