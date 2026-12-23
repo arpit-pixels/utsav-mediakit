@@ -53,7 +53,7 @@
   const at = Array.from({ length: N }, (_, i) => i <= MID ? MID * sum(0, i) / L : MID + (N - 1 - MID) * sum(MID, i) / R);
   const frameAt = p => { let i = Math.max(0, Math.min(N - 2, Math.floor(p))); while (i > 0 && at[i] > p) i--; while (i < N - 2 && at[i + 1] <= p) i++; return i + Math.max(0, Math.min(1, (p - at[i]) / (at[i + 1] - at[i]))); };
   const set = light || (cv.clientWidth * devicePixelRatio > 760 ? 'm/' : 'l/');
-  const url = i => `assets/person/${set}${String(i).padStart(2, '0')}.webp?2`;
+  const url = i => `assets/person/${set}${String(i).padStart(2, '0')}.webp?3`;
   const files = [], ready = new Map(), busy = new Set(); let shown = -1, pos = MID, vel = 0, px = null, moved = 0, raf = 0, last = 0, on = true;
   const paint = () => {
     const want = frameAt(pos), i = Math.floor(want), mix = Math.round((want - i) * 16) / 16; let a = mix > .5 ? i + 1 : i, b = null, f = 0;
