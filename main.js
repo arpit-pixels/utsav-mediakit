@@ -28,7 +28,7 @@
   // radii), which is what makes the curve read. A frame at the back is seen at 60% of its size.
   // Every frame is a different picture: the circle never holds more frames than there are pictures (17, best first).
   const hero = $('.hero'), ring = $('#ring'), shots = ring.dataset.frames.split(' ');
-  ring.innerHTML = '<div class="ring__stage">' + Array.from({ length: shots.length }, (_, i) => `<div class="ring__card" style="--i:${i}"><img alt="" decoding="async"></div>`).join('') + '</div>';
+  ring.innerHTML = '<div class="ring__stage">' + Array.from({ length: shots.length }, (_, i) => `<div class="ring__card" style="--i:${i}"><img alt="" decoding="async"><img class="a" alt="" decoding="async"><img class="b" alt="" decoding="async"></div>`).join('') + '</div>';
   const cards = $$('.ring__card');
   const fitRing = () => {
     const vw = ring.clientWidth, phone = small.matches, far = 1.5 / 2.5;
@@ -36,30 +36,42 @@
     const n = Math.min(shots.length, Math.round(Math.PI / Math.asin((seen + gap) / far / 2 / R))), w = 2 * R * Math.sin(Math.PI / n) - gap / far, tall = w * far * 5 / 4;
     const set = { '--rr': R + 'px', '--n': n, '--rw': w + 'px', '--mid': 72 + (phone ? 12 : 0) + tall * (phone ? .55 : .7) + 'px' };
     for (const k in set) hero.style.setProperty(k, set[k]);
-    cards.forEach((c, i) => { const im = c.firstChild; c.style.display = i < n ? '' : 'none'; if (i < n && !im.src) im.src = `assets/ring/${light}${shots[i]}.webp`; });
+    cards.forEach((c, i) => { const im = c.children; c.style.display = i < n ? '' : 'none'; if (i >= n || im[0].src) return;
+      if (light) im[0].src = `assets/ring/s/${shots[i]}.webp`; else ['', '-a', '-b'].forEach((v, k) => { im[k].src = `assets/ring/c/${shots[i]}${v}.webp`; }); });
   };
   fitRing(); addEventListener('resize', fitRing);
 
-  // Her portrait, the SixLabs way: 86 frames, from looking left, through her photograph (straight at the visitor),
-  // to looking right. The cursor picks the moment. Files are fetched once; frames are decoded ahead of the turn,
-  // off the main thread, and only those near the current one stay in memory.
+  // Her portrait: 86 frames, from looking left, through her photograph (straight at the visitor), to looking right.
+  // The cursor picks the moment. Files are fetched once, in the size this screen can show; frames are decoded ahead of
+  // the turn, off the main thread, and only those near the current one stay in memory.
+  // MOVE is how far her face travels between each frame and the next (_source/bake_light.py). The film's steps are uneven,
+  // so positions are counted in distance, not frames (at[] and frameAt), and the two nearest frames are mixed: that is
+  // what makes the turn follow the mouse on every screen refresh and not step from picture to picture.
   const cv = $('#person'), ctx = cv.getContext('2d'), N = 86, MID = 42, REACH = .8, KEEP = 9;
-  const url = i => `assets/person/${light}${String(i).padStart(2, '0')}.webp?2`;
-  const files = [], ready = new Map(), busy = new Set(); let shown = -1, pos = MID, vel = 0, px = null, raf = 0, last = 0, on = true;
+  const MOVE = '6 14 13 7 14 6 12 6 11 6 12 6 7 14 7 8 15 7 7 16 7 8 8 16 7 15 6 13 7 12 12 10 5 14 11 10 9 9 10 8 5 2 11 16 17 10 20 11 23 22 12 13 13 22 11 11 11 18 9 17 17 10 20 21 11 11 11 21 10 23 23 12 12 13 22 12 13 14 27 13 13 13 24 13 13'.split(' ').map(Number);
+  const sum = (a, b) => MOVE.slice(a, b).reduce((x, y) => x + y, 0), L = sum(0, MID), R = sum(MID, N - 1);
+  const at = Array.from({ length: N }, (_, i) => i <= MID ? MID * sum(0, i) / L : MID + (N - 1 - MID) * sum(MID, i) / R);
+  const frameAt = p => { let i = Math.max(0, Math.min(N - 2, Math.floor(p))); while (i > 0 && at[i] > p) i--; while (i < N - 2 && at[i + 1] <= p) i++; return i + Math.max(0, Math.min(1, (p - at[i]) / (at[i + 1] - at[i]))); };
+  const set = light || (cv.clientWidth * devicePixelRatio > 760 ? 'm/' : 'l/');
+  const url = i => `assets/person/${set}${String(i).padStart(2, '0')}.webp?2`;
+  const files = [], ready = new Map(), busy = new Set(); let shown = -1, pos = MID, vel = 0, px = null, moved = 0, raf = 0, last = 0, on = true;
   const paint = () => {
-    const want = Math.max(0, Math.min(N - 1, Math.round(pos))); let best = -1;
-    for (const i of ready.keys()) if (best < 0 || Math.abs(i - want) < Math.abs(best - want)) best = i;
-    if (best < 0 || best === shown) return; const b = ready.get(best);
-    if (cv.width !== b.width) { cv.width = b.width; cv.height = b.height; }
-    ctx.globalCompositeOperation = 'copy'; ctx.drawImage(b, 0, 0); if (shown < 0) cv.classList.add('live'); shown = best;
+    const want = frameAt(pos), i = Math.floor(want), mix = Math.round((want - i) * 16) / 16; let a = mix > .5 ? i + 1 : i, b = null, f = 0;
+    if (ready.has(i) && ready.has(i + 1) && mix > 0 && mix < 1) { a = i; b = ready.get(i + 1); f = mix; }
+    else if (!ready.has(a)) { let best = -1; for (const k of ready.keys()) if (best < 0 || Math.abs(k - want) < Math.abs(best - want)) best = k; if (best < 0) return; a = best; }
+    if (a + f === shown) return; const m = ready.get(a);
+    if (cv.width !== m.width) { cv.width = m.width; cv.height = m.height; }
+    ctx.globalCompositeOperation = 'copy'; ctx.globalAlpha = 1 - f; ctx.drawImage(m, 0, 0);
+    if (b) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = f; ctx.drawImage(b, 0, 0); }
+    if (shown < 0) cv.classList.add('live'); shown = a + f;
   };
   const decode = async i => {
     if (i < 0 || i >= N || ready.has(i) || busy.has(i) || !files[i]) return; busy.add(i);
     try { ready.set(i, await createImageBitmap(files[i])); } catch { files[i] = null; } busy.delete(i); paint();
   };
   const ahead = () => {
-    const c = Math.round(pos); for (let d = 0; d <= KEEP && busy.size < 8; d++) { decode(c + d); decode(c - d); }
-    for (const [i, b] of ready) if (Math.abs(i - c) > KEEP + 5 && i !== shown) { b.close(); ready.delete(i); }
+    const c = Math.round(frameAt(pos)); for (let d = 0; d <= KEEP && busy.size < 8; d++) { decode(c + d); decode(c - d); }
+    for (const [i, b] of ready) if (Math.abs(i - c) > KEEP + 3 && Math.abs(i - shown) > 1) { b.close(); ready.delete(i); }
   };
   const goal = t => {
     let d = 0; if (touch) d = Math.sin(t / 1430) * .85;
@@ -67,12 +79,13 @@
     // around her she looks straight at the visitor (frame MID is the photograph itself); beyond that she follows
     if (!touch) d = Math.sign(d) * Math.max(0, Math.abs(d) - .16) / .84;
     const g = d < 0 ? MID * (1 + d) : MID + d * (N - 1 - MID);
-    return g > 9 && g < 23 ? (g < 16 ? 9 : 23) : g; // she blinks between these: it plays as she turns, she never rests on it
+    if (g > at[9] && g < at[23]) return g < at[16] ? at[9] : at[23]; // she blinks between these: it plays as she turns, she never rests on it
+    return touch || t - moved < 160 ? g : at[Math.round(frameAt(g))]; // the mouse has stopped: settle on one whole, sharp frame
   };
   const step = t => {
     const dt = Math.min(.032, last ? (t - last) / 1000 : .016), g = goal(t), k = 90; last = t;
     vel += (k * (g - pos) - 2 * Math.sqrt(k) * vel) * dt; pos += vel * dt; ahead(); paint();
-    raf = on && (touch || Math.abs(g - pos) > .05 || Math.abs(vel) > .05 || (files[Math.round(pos)] && shown !== Math.round(pos))) ? requestAnimationFrame(step) : 0; if (!raf) last = 0;
+    raf = on && (touch || Math.abs(g - pos) > .02 || Math.abs(vel) > .02 || t - moved < 200 || (files[Math.round(frameAt(pos))] && Math.abs(shown - frameAt(pos)) > .1)) ? requestAnimationFrame(step) : 0; if (!raf) last = 0;
   };
   const kick = () => { if (!raf && on && !calm) raf = requestAnimationFrame(step); };
   const get = async (i, again = true) => { try { const r = await fetch(url(i)); if (!r.ok || !/^image/.test(r.headers.get('content-type'))) throw 0; files[i] = await r.blob(); kick(); } catch { if (again) { await new Promise(r => setTimeout(r, 600)); return get(i, false); } } }; // a missing frame: its neighbour stands in
@@ -81,7 +94,7 @@
   (async () => {
     await get(MID); await decode(MID); if (calm || navigator.connection?.saveData) return;
     if (document.readyState !== 'complete') await new Promise(r => addEventListener('load', r, { once: true })); // the page itself first
-    addEventListener('pointermove', e => { if (e.pointerType !== 'touch') { px = e.clientX; kick(); } }, { passive: true });
+    addEventListener('pointermove', e => { if (e.pointerType !== 'touch') { px = e.clientX; moved = performance.now(); kick(); } }, { passive: true });
     document.documentElement.addEventListener('mouseleave', () => { px = null; kick(); });
     new IntersectionObserver(([e]) => { on = e.isIntersecting; hero.classList.toggle('off', !on); kick(); }).observe(cv); window.__p = { get shown() { return shown; }, get loaded() { return files.filter(Boolean).length; } };
     const q = [], add = i => { if (i >= (light ? 6 : 0) && i < (light ? 80 : N) && i !== MID && !q.includes(i)) q.push(i); };
