@@ -12,6 +12,24 @@
   const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.hash === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
   $$('section').forEach(s => seen.observe(s));
 
+  // Email: a page cannot know which mail service someone uses, and on computers "mailto:" opens whatever the system has
+  // registered (often an Outlook nobody set up), so computers get a choice. Phones open their default mail app straight
+  // away; the chooser only appears there if nothing opened. Without scripts the links are plain mailto links.
+  const mail = $('#mail'), copy = $('.mail__copy .btn');
+  const ask = () => { if (!mail.open) { copy.textContent = 'Copy'; mail.showModal(); } };
+  $$('a[href^="mailto:"]:not(.mail__app)').forEach(a => a.addEventListener('click', e => {
+    if (!mail.showModal) return;
+    if (!touch) { e.preventDefault(); ask(); return; }
+    const off = new AbortController(), left = () => off.abort(), t = setTimeout(() => { off.abort(); if (!document.hidden) ask(); }, 1800);
+    off.signal.addEventListener('abort', () => clearTimeout(t)); addEventListener('blur', left, { signal: off.signal }); addEventListener('pagehide', left, { signal: off.signal }); document.addEventListener('visibilitychange', left, { signal: off.signal });
+  }));
+  mail.addEventListener('click', e => { if (e.target === mail || e.target.closest('.mail__x, a')) mail.close(); });
+  copy.addEventListener('click', async () => {
+    const s = $('.mail__copy span');
+    try { await navigator.clipboard.writeText(s.textContent); copy.textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren(s); copy.textContent = document.execCommand('copy') ? 'Copied' : 'Selected'; } // some in-app browsers block the clipboard
+  });
+
   // Podcasts: the row moves on when the line in the current dot fills up (styles.css, "spot"). It waits while the row is
   // off screen or the mouse is on the middle card, and stops while an episode plays. YouTube loads only after a click.
   const pods = $('.pods'), row = $('.pods__row'), pod = $$('.pod'), pips = $$('.pods__dots i'), P = pod.length; let mid = 0, swiped = false;
