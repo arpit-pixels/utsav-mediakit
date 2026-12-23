@@ -12,10 +12,16 @@
   const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.hash === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
   $$('section').forEach(s => seen.observe(s));
 
-  $$('.pod').forEach(pod => pod.addEventListener('click', () => {
-    const b = pod.querySelector('button');
-    const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0`; f.allow = 'autoplay; encrypted-media; fullscreen'; f.title = b.getAttribute('aria-label'); b.replaceChildren(f);
-  }, { once: true }));
+  // Podcasts: one player, the list picks what it plays. YouTube loads only after a click.
+  const pod = $('.pod'), screen = $('.pod__screen'), eps = $$('.pod__list button');
+  const play = b => {
+    const [guest, title] = [b.querySelector('b').textContent, b.querySelector('b + span').textContent], f = document.createElement('iframe'), box = document.createElement('div');
+    f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0`; f.allow = 'autoplay; encrypted-media; fullscreen'; f.title = `${guest}: ${title}`; box.className = 'pod__screen'; box.append(f);
+    pod.firstElementChild.replaceWith(box); pod.querySelector('h3').textContent = guest; pod.querySelector('p').textContent = title;
+    eps.forEach(e => e.toggleAttribute('aria-current', e === b)); b.setAttribute('aria-current', 'true');
+    if (pod.getBoundingClientRect().top < 64) pod.scrollIntoView({ block: 'start' }); // phones: the list sits below the player
+  };
+  eps.forEach(b => b.addEventListener('click', () => play(b))); screen.addEventListener('click', () => play(eps[0]));
 
   // Phones: the long stacks are rows to swipe (styles.css), with dots that show where you are.
   $$('.swipe').forEach(row => {
