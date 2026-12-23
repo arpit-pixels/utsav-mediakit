@@ -69,27 +69,29 @@ h2, .tile__t b { text-shadow: var(--split); }
 @media (max-height: 500px) { .contact { --fh: 100svh; padding: 72px 0 24px; } .contact h2 { font-size: 3rem; } .contact__copy { gap: 12px; } .contact .btn--lg { height: 48px; font-size: 1rem; } }
 @media (prefers-reduced-motion: reduce) { .finale__row { animation: none; } }
 
-/* Computers: one composition for everything after the hero. One title size (under the hero's), one 1240 grid that the scenes
-   line up with too (--g; 65% of very wide screens), and every section sized to fit the space under the menu. */
+/* Computers: one composition for everything after the hero. One title size (under the hero's), one frame that the scenes
+   stay inside too (--g: 1080, set in from the menu, wider only on very wide screens), and every section fits under the menu with air on all four sides. */
 @media (min-width: 901px) and (min-height: 501px) {
-  :root { --g: max(min(1240px, 100vw - 48px), 65vw); }
+  :root { --g: max(min(1080px, 100vw - clamp(80px, 11vw, 280px)), 48.6vw); }
+  .wrap:not(.nav__in, .hero__in, .logos .wrap) { width: var(--g); }
   h2, .build.scene .sec-head h2 { font-size: clamp(2.5rem, min(3vw, 6svh), 4rem); }
-  .sec { padding: clamp(48px, 8svh, 96px) 0; } .sec-head { margin-bottom: clamp(20px, 3svh, 32px); padding-bottom: clamp(16px, 2.2svh, 24px); } .sec-head p { font-size: 1rem; }
-  .card { padding: 20px 24px; } .card h3 { margin-bottom: 12px; font-size: 1.0625rem; } .num { font-size: 2.5rem; } .num--md { font-size: 1.75rem; }
+  .sec { padding: clamp(60px, 11svh, 144px) 0; } .sec-head { margin-bottom: clamp(24px, 4.2svh, 52px); padding-bottom: clamp(18px, 2.6svh, 30px); } .sec-head p { font-size: 1rem; }
+  .card { padding: 24px 28px; } .card h3 { margin-bottom: 12px; font-size: 1.0625rem; } .num { font-size: 2.5rem; } .num--md { font-size: 1.75rem; }
 
-  #audience .grid { gap: 20px; } #audience .photo { grid-column: span 4; } #audience .photo img { object-position: 50% 34%; } #audience .grid--in { grid-column: span 8; } #audience .grid--in > .w6 { grid-column: span 3; } #audience .grid--in > .w6 + .w12 { grid-column: span 6; } #audience .split span { padding: 8px 12px; white-space: nowrap; } #audience .note { max-width: 92ch; margin-top: clamp(16px, 2.6svh, 28px); font-size: 1rem; text-wrap: pretty; }
+  #audience .grid { gap: 24px; } #audience .photo { grid-column: span 4; } #audience .photo img { object-position: 50% 34%; } #audience .grid--in { grid-column: span 8; } #audience .grid--in > .w6 { grid-column: span 3; } #audience .grid--in > .w6 + .w12 { grid-column: span 6; } #audience .split span { padding: 8px 10px; white-space: nowrap; } #audience .note { max-width: 92ch; margin-top: clamp(20px, 3.4svh, 40px); font-size: 1rem; text-wrap: pretty; }
 
-  .desi { padding-bottom: 0; } .front { --fw: min(var(--g) / .856, (100svh - 235px) * 2.3); margin-top: calc(var(--fw) * -.035); } .win__cap .num { font-size: calc(var(--fw) * .042); } .win__cap span { font-size: 1rem; } .amber { margin-bottom: 6px; font-size: clamp(2rem, min(2.3vw, 4.6svh), 3rem); }
+  .desi { padding-bottom: clamp(20px, 5svh, 72px); } .front { --fw: min(var(--g) / .856, (100svh - 300px) * 2.3); margin-top: calc(var(--fw) * -.035); } .win__cap .num { font-size: calc(var(--fw) * .042); } .win__cap span { font-size: 1rem; } .amber { margin-bottom: 6px; font-size: clamp(2rem, min(2.3vw, 4.6svh), 3rem); }
 
-  .deals { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 40px; align-items: center; } .deals .grid { grid-template-columns: minmax(0, 1fr); gap: 20px; } .deals .deal { grid-column: 1; grid-template-columns: clamp(80px, 12.9svh, 136px) 1fr; gap: 24px; align-items: center; padding: 16px; } .deal > div { padding: 0; } .deal dl { display: flex; gap: 28px; margin-bottom: 16px; } .deals .wall { margin: 0; height: auto; max-height: calc(100svh - 270px); object-fit: contain; }
+  .deals { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 64px; align-items: center; } .deals .grid { grid-template-columns: minmax(0, 1fr); gap: 24px; } .deals .deal { grid-column: 1; grid-template-columns: clamp(80px, 12.9svh, 136px) 1fr; gap: 24px; align-items: center; padding: 16px; } .deal > div { padding: 0; } .deal dl { display: flex; gap: 28px; margin-bottom: 16px; } .deals .wall { margin: 0; height: auto; max-height: calc(100svh - 330px); object-fit: contain; }
 
-  .talks.scene .wrap { padding-top: 104px; } .talks.scene .tile__img img { max-width: calc(var(--g) * .56); max-height: min(54svh, 100svh - 300px); } .talks.scene .tile__t b { font-size: clamp(2.25rem, min(2.7vw, 5.6svh), 3.75rem); } .talks.scene .tile__t span { margin-top: 10px; font-size: 1.0625rem; } .talks.scene .tile__t .tile__via { margin-top: 16px; font-size: .9375rem; }
+  .talks.scene .tile__t::before { content: ""; position: absolute; z-index: -1; inset: -70px -50px -70px -90px; background: radial-gradient(closest-side, var(--alt) 62%, transparent); } .talks.scene .wrap { padding-top: clamp(100px, 14svh, 168px); } .talks.scene .talks__names { bottom: clamp(24px, 5.5svh, 72px); } .talks.scene .tile__img img { max-width: calc(var(--g) * .56); max-height: min(48svh, 100svh - 340px); } .talks.scene .tile__t b { font-size: clamp(2.25rem, min(2.7vw, 5.6svh), 3.75rem); } .talks.scene .tile__t span { margin-top: 10px; font-size: 1.0625rem; } .talks.scene .tile__t .tile__via { margin-top: 16px; font-size: .9375rem; }
 
-  .pods { --sw: min(var(--g) * .5, max((100svh - 330px) / 1.21, 330px)); } #podcasts { padding: clamp(40px, 6.5svh, 72px) 0; }
+  .pods { --sw: min(var(--g) * .46, max((100svh - 390px) / 1.21, 300px)); --gut: calc((100% - var(--g)) / 2); } #podcasts { padding: clamp(48px, 9svh, 120px) 0; }
 
-  .build.scene .wrap { --col: clamp(370px, 28vw, 600px); } .build.scene .sec-head { padding-bottom: 22px; } .build.scene .sec-head p { margin-top: 12px; font-size: 1.0625rem; } .build.scene ol { margin-top: 24px; } .build.scene .step > span { width: 40px; height: 40px; font-size: 1rem; margin-bottom: 14px; } .build.scene .step h3 { font-size: clamp(1.5rem, min(1.85vw, 4svh), 2.5rem); margin-bottom: 10px; } .build.scene .step p { font-size: clamp(1rem, .9vw, 1.25rem); }
+  .build.scene .wrap { --col: clamp(370px, var(--g) * .42, 560px); } .build.scene .sec-head { padding-bottom: 22px; } .build.scene .sec-head p { margin-top: 12px; font-size: 1.0625rem; } .build.scene ol { margin-top: 24px; } .build.scene .step > span { width: 40px; height: 40px; font-size: 1rem; margin-bottom: 14px; } .build.scene .step h3 { font-size: clamp(1.5rem, min(1.85vw, 4svh), 2.5rem); margin-bottom: 10px; } .build.scene .step p { font-size: clamp(1rem, .9vw, 1.25rem); }
 
   .scene .build__art::before { content: ""; position: absolute; z-index: 1; top: 0; bottom: 0; left: calc(var(--rx) - 300px); right: 0; background: linear-gradient(90deg, transparent, var(--paper) 270px); }
-  .contact h2 { font-size: clamp(3.5rem, min(7vw, 14svh), 10.5rem); } .contact p { font-size: clamp(1rem, .95vw, 1.25rem); } .contact .btn--lg { height: 60px; padding: 0 30px; font-size: 1.125rem; }
+  .contact h2 { font-size: clamp(3.5rem, min(6vw, 12svh), 9rem); } .contact p { font-size: clamp(1rem, .95vw, 1.25rem); } .contact .btn--lg { height: 60px; padding: 0 30px; font-size: 1.125rem; }
 }
-@media (min-width: 901px) and (min-height: 501px) and (max-height: 760px) { .sec { padding: 32px 0; } .sec-head { margin-bottom: 16px; padding-bottom: 14px; } .card { padding: 14px 20px; } .card h3 { margin-bottom: 8px; } .bars { gap: 5px; } #audience .grid { gap: 14px; } #audience .note { margin-top: 12px; } .deals .deal { padding: 12px; } }
+@media (min-width: 901px) and (min-height: 501px) and (max-height: 760px) { .sec { padding: 44px 0; } .sec-head { margin-bottom: 18px; padding-bottom: 14px; } .card { padding: 14px 20px; } .card h3 { margin-bottom: 8px; } .bars { gap: 5px; } #audience .grid { gap: 14px; } #audience .note { margin-top: 12px; } .deals .deal { padding: 12px; } }
+@media (min-width: 901px) and (max-width: 1120px) and (min-height: 501px) { .sec { padding: 52px 0; } .sec-head { margin-bottom: 24px; padding-bottom: 18px; } .card { padding: 18px; } #audience .grid { gap: 16px; } #audience .card h3, .deal dt { white-space: nowrap; } #audience .split span { padding: 8px; } #audience .note { margin-top: 20px; } .deals { column-gap: 32px; } .deals .deal { column-gap: 16px; } .deal dl { gap: 16px; } }

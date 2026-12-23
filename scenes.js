@@ -32,7 +32,7 @@
   };
   const sheet = (v, w, h) => { const d = Math.min(devicePixelRatio || 1, w < 900 ? 2 : 1.5); v.width = Math.round(w * d); v.height = Math.round(h * d); const c = v.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); return c; };
 
-  const half = W => Math.max(Math.min(1240, W - 48), W * .65) / 2; // half the width everything is composed on (scenes.css, --g)
+  const half = W => Math.max(Math.min(1080, W - Math.max(80, Math.min(280, W * .11))), W * .486) / 2; // half the width everything is composed on (scenes.css, --g)
 
   // Talks: a walk down a corridor. t = how far a picture is ahead (1 = the next room), and it is seen at 1 / (1 + t) of its size.
   { const el = $('#talks .talks'), list = $('.tiles', el), items = $$('.tile', list), N = items.length, v = $('canvas', el), names = $('.talks__names', el); let c, W, H, shown = -1, side0 = [];
@@ -47,7 +47,7 @@
       });
       if (now !== shown) { shown = now; [...names.children].forEach((b, i) => b.classList.toggle('on', i === now)); items.forEach((it, i) => { it.tabIndex = i === now ? 0 : -1; }); }
       // the corridor: door frames and the four long edges, drawn with a split that opens with speed
-      c.clearRect(0, 0, W, H); const cx = W / 2, cy = H / 2 + 57, w = W * .62, h = H * .56, ca = .8 + Math.min(5, Math.abs(speed) * 14), D = t => 1 / (1 + t * 1.1);
+      c.clearRect(0, 0, W, H); const cx = W / 2, cy = H / 2 + 57, w = Math.min(W * .62, half(W) * 1.16), h = H * .4, ca = .8 + Math.min(5, Math.abs(speed) * 14), D = t => 1 / (1 + t * 1.1);
       const rect = (t, a) => { const s = D(t), x = cx - w * s, y = cy - h * s; a *= part(y, 176, 236); if (a < .004) return; for (const [dx, col] of [[-ca * s, '255, 92, 92'], [ca * s, '92, 150, 255'], [0, '196, 210, 245']]) { c.strokeStyle = `rgba(${col}, ${(dx ? a * .55 : a).toFixed(3)})`; c.lineWidth = dx ? 1.2 : 1; c.strokeRect(x + dx, y, w * 2 * s, h * 2 * s); } };
       const first = Math.ceil((cam - .7) * 2); for (let k = first + 11; k >= first; k--) { const t = k / 2 - cam; if (t > -.75) rect(t, .34 * (1 - part(t, .5, 5)) * part(t, -.75, -.3)); }
       const far = D(5), g = 'rgba(196, 210, 245, .1)'; c.strokeStyle = g; c.lineWidth = 1; for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { c.beginPath(); c.moveTo(cx + sx * w * 2.4, cy + sy * h * 2.4); c.lineTo(cx + sx * w * far, cy + sy * h * far); c.stroke(); }
