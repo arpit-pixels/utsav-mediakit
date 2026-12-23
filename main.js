@@ -50,6 +50,19 @@
   go(0, true); pod.forEach((c, i) => { c.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (!swiped) play(i); })); c.addEventListener('pointerenter', e => pods.classList.toggle('hold', e.pointerType === 'mouse' && i === mid)); c.addEventListener('pointerleave', () => pods.classList.remove('hold')); });
   $('.pods__prev').addEventListener('click', () => go(mid - 1)); $('.pods__next').addEventListener('click', () => go(mid + 1));
   pods.addEventListener('animationend', e => { if (e.animationName === 'spot') go(mid + 1); });
+  // Pop-up player: YouTube links open here, and so does any link with data-video="file.mp4" (a reel, upright). Instagram does
+  // not let her reels play inside another page, so a reel without its own file still opens on Instagram.
+  const watch = $('#watch'), vids = $$('a[href*="youtube.com/watch"], a[data-video]').filter(a => watch.showModal && !watch.contains(a) && !a.closest('.pods')); let cur = 0;
+  const show = k => {
+    cur = (k + vids.length) % vids.length; const a = vids[cur], file = a.dataset.video, name = (a.querySelector('b:not(.num), .win__cap > span') || a).textContent, v = document.createElement(file ? 'video' : 'iframe'); stop();
+    if (file) { v.controls = v.autoplay = v.playsInline = true; v.src = file; } else { v.src = `https://www.youtube-nocookie.com/embed/${new URL(a.href).searchParams.get('v')}?autoplay=1&rel=0`; v.allow = 'autoplay; encrypted-media; fullscreen'; v.title = name; }
+    watch.style.setProperty('--wr', file ? .5625 : 1.7778); $('#watch-t').textContent = name; $('.watch__screen').replaceChildren(v); $('.watch__out').href = a.href; $('.watch__out span').textContent = a.href.includes('instagram') ? 'Open on Instagram' : 'Open on YouTube'; if (!watch.open) watch.showModal();
+  };
+  vids.forEach((a, i) => a.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); show(i); }));
+  $$('.watch__go').forEach(b => { b.hidden = vids.length < 2; b.addEventListener('click', () => show(cur + +b.dataset.by)); });
+  watch.addEventListener('click', e => { if (e.target === watch || e.target.closest('.watch__x, .watch__out')) watch.close(); });
+  watch.addEventListener('close', () => $('.watch__screen').replaceChildren());
+  watch.addEventListener('keydown', e => { if (vids.length > 1 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) show(cur + (e.key === 'ArrowRight' ? 1 : -1)); });
   let sx = 0; row.addEventListener('touchstart', e => { sx = e.touches[0].clientX; swiped = false; }, { passive: true });
   row.addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 40) { swiped = true; go(mid + (d < 0 ? 1 : -1)); setTimeout(() => { swiped = false; }, 350); } }, { passive: true });
   new IntersectionObserver(([e]) => pods.classList.toggle('run', e.isIntersecting), { threshold: .4 }).observe(row);

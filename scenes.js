@@ -32,15 +32,17 @@
   };
   const sheet = (v, w, h) => { const d = Math.min(devicePixelRatio || 1, w < 900 ? 2 : 1.5); v.width = Math.round(w * d); v.height = Math.round(h * d); const c = v.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); return c; };
 
+  const half = W => Math.max(Math.min(1240, W - 48), W * .65) / 2; // half the width everything is composed on (scenes.css, --g)
+
   // Talks: a walk down a corridor. t = how far a picture is ahead (1 = the next room), and it is seen at 1 / (1 + t) of its size.
-  { const el = $('#talks .talks'), list = $('.tiles', el), items = $$('.tile', list), N = items.length, v = $('canvas', el), names = $('.talks__names', el); let c, W, H, shown = -1;
+  { const el = $('#talks .talks'), list = $('.tiles', el), items = $$('.tile', list), N = items.length, v = $('canvas', el), names = $('.talks__names', el); let c, W, H, shown = -1, side0 = [];
     items.forEach((it, i) => { const b = document.createElement('button'); b.textContent = $('b', it).textContent; b.addEventListener('click', () => { const r = el.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (i + .5) / N * (r.height - innerHeight), behavior: 'smooth' }); }); names.append(b); });
     const pics = items.map(i => $('.tile__img', i)), words = items.map(i => $('.tile__t', i));
-    scene(el, () => wide.matches && !calm.matches, () => { W = innerWidth; H = innerHeight; c = sheet(v, W, H); list.querySelectorAll('img').forEach(i => { i.loading = 'eager'; }); }, (p, speed) => {
+    scene(el, () => wide.matches && !calm.matches, () => { W = innerWidth; H = innerHeight; c = sheet(v, W, H); const place = () => { side0 = pics.map(e => half(W) - e.offsetWidth / 2); wake(); }; list.querySelectorAll('img').forEach(i => { i.loading = 'eager'; if (!i.complete) i.addEventListener('load', place, { once: true }); }); place(); }, (p, speed) => { // every picture ends on the edge of the grid
       const q = clamp(p, 0, .9999) * N, room = Math.floor(q), f = q - room, cam = room - .5 + ease(part(f, 0, .3)) * .5 + ease(part(f, .7, 1)) * .5 + clamp(p, -1, 0) * 1.5, now = clamp(Math.round(cam), 0, N - 1); // it stands still for the middle of every room
       items.forEach((it, i) => {
         const t = i - cam, s = t > -.62 ? 1 / (1 + t * 1.1) : 3.2, o = t < 0 ? 1 - part(-t, .12, .5) : t < 1 ? 1 - .93 * ease(part(t, .1, .9)) : .07 * (1 - part(t, 1, 2.5)), side = i % 2 ? -1 : 1, on = o > .01;
-        pics[i].style.visibility = on ? 'visible' : 'hidden'; if (on) { pics[i].style.opacity = o.toFixed(3); pics[i].style.transform = `translate(-50%, -50%) translate(${(side * W * .2 * s).toFixed(1)}px, 0) scale(${s.toFixed(4)})`; }
+        pics[i].style.visibility = on ? 'visible' : 'hidden'; if (on) { pics[i].style.opacity = o.toFixed(3); pics[i].style.transform = `translate(-50%, -50%) translate(${(side * side0[i] * s).toFixed(1)}px, 0) scale(${s.toFixed(4)})`; }
         const w = 1 - part(Math.abs(t), .12, .4); words[i].style.opacity = w.toFixed(3); words[i].style.transform = `translate(${(-side * t * 90).toFixed(1)}px, -50%)`; it.style.pointerEvents = w > .5 ? 'auto' : 'none'; it.style.zIndex = N - i;
       });
       if (now !== shown) { shown = now; [...names.children].forEach((b, i) => b.classList.toggle('on', i === now)); items.forEach((it, i) => { it.tabIndex = i === now ? 0 : -1; }); }
@@ -54,9 +56,10 @@
   // How I work with brands: the plan, the walls, the house, the lights. The photographs lie exactly on the drawing.
   { const el = $('#process'), art = $('.build__art', el), v = $('canvas', art), imgs = $$('img', art), steps = $$('.step', el); let c, W, H, box, step = -1, lit = null, fromTop = 0;
     scene(el, () => !calm.matches && tall.matches, () => {
-      W = art.clientWidth; H = art.clientHeight; c = sheet(v, W, H); const tx = wide.matches ? $('.sec-head', el).getBoundingClientRect().right + 24 : 0; el.style.setProperty('--tx', tx + 'px'); // the house stays right of the words
-      const w = wide.matches ? Math.min(.95 * Math.max(W, H * 16 / 9), (W - 20 - tx) / .588) : Math.min(W * 1.62, H * 1.5 * 16 / 9), h = w * 9 / 16;
+      W = art.clientWidth; H = art.clientHeight; c = sheet(v, W, H); const tx = wide.matches ? $('.sec-head', el).getBoundingClientRect().right + 52 : 0; el.style.setProperty('--tx', tx + 'px'); // the house stays right of the words
+      const w = wide.matches ? Math.min(.95 * Math.max(W, H * 16 / 9), (Math.min(W - 20, W / 2 + half(W) * 1.14) - tx) / .588) : Math.min(W * 1.62, H * 1.5 * 16 / 9), h = w * 9 / 16;
       box = wide.matches ? { x: tx - .345 * w, y: (H - h) / 2, w, h } : { x: W / 2 - .645 * w, y: H / 2 - .57 * h, w, h };
+      el.style.setProperty('--rx', box.x + w + 'px');
       imgs.forEach(i => { i.loading = 'eager'; Object.assign(i.style, { left: box.x + 'px', top: box.y + 'px', width: w + 'px', height: h + 'px' }); });
     }, (p, speed, screens) => {
       const plan = part(p, -.12, .24), rise = part(p, .27, .66), real = ease(part(p, .64, .76));
@@ -64,4 +67,6 @@
       const s = p < .3 ? 0 : p < .63 ? 1 : 2, l = p > .8; if (s !== step) { step = s; steps.forEach((e, i) => { e.classList.toggle('on', i === s); e.classList.toggle('past', i < s); }); } if (l !== lit) { lit = l; el.classList.toggle('lit', l); }
       el.style.setProperty('--p', clamp(p).toFixed(4));
     }); }
+  // The closing wall only moves while it can be seen (scenes.css, .finale)
+  { const el = $('#contact'); new IntersectionObserver(([e]) => el.classList.toggle('near', e.isIntersecting)).observe(el); }
 })();
