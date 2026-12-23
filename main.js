@@ -12,16 +12,30 @@
   const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.hash === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
   $$('section').forEach(s => seen.observe(s));
 
-  // Podcasts: one player, the list picks what it plays. YouTube loads only after a click.
-  const pod = $('.pod'), screen = $('.pod__screen'), eps = $$('.pod__list button');
-  const play = b => {
-    const [guest, title] = [b.querySelector('b').textContent, b.querySelector('b + span').textContent], f = document.createElement('iframe'), box = document.createElement('div');
-    f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0`; f.allow = 'autoplay; encrypted-media; fullscreen'; f.title = `${guest}: ${title}`; box.className = 'pod__screen'; box.append(f);
-    pod.firstElementChild.replaceWith(box); pod.querySelector('h3').textContent = guest; pod.querySelector('p').textContent = title;
-    eps.forEach(e => e.toggleAttribute('aria-current', e === b)); b.setAttribute('aria-current', 'true');
-    if (pod.getBoundingClientRect().top < 64) pod.scrollIntoView({ block: 'start' }); // phones: the list sits below the player
+  // Podcasts: the row moves on when the line in the current dot fills up (styles.css, "spot"). It waits while the row is
+  // off screen or the mouse is on the middle card, and stops while an episode plays. YouTube loads only after a click.
+  const pods = $('.pods'), row = $('.pods__row'), pod = $$('.pod'), pips = $$('.pods__dots i'), P = pod.length; let mid = 0, swiped = false;
+  const stop = () => { const b = $('.pod.live'); if (b) { b.classList.remove('live'); b.querySelector('iframe').remove(); } pods.classList.remove('playing'); };
+  const go = (k, first) => {
+    if (!first) stop(); mid = (k + P) % P;
+    pod.forEach((c, i) => {
+      const o = (i - mid + P + 2) % P - 2, jump = first || Math.abs(o - c.o) > P / 2; c.o = o; // places -2 to 3: a card that goes round the back does so out of sight
+      c.classList.toggle('jump', jump); c.style.setProperty('--o', o); c.classList.toggle('on', !o); c.querySelectorAll('button').forEach(b => { b.tabIndex = o ? -1 : 0; });
+    });
+    pips.forEach((d, i) => d.classList.toggle('on', i === mid));
   };
-  eps.forEach(b => b.addEventListener('click', () => play(b))); screen.addEventListener('click', () => play(eps[0]));
+  const play = k => {
+    if (k !== mid) go(k); else if (pod[k].classList.contains('live')) return;
+    const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${pod[k].dataset.yt}?autoplay=1&rel=0`; f.allow = 'autoplay; encrypted-media; fullscreen'; f.title = pod[k].querySelector('h3').textContent;
+    pod[k].querySelector('.pod__screen').append(f); pod[k].classList.add('live'); pods.classList.add('playing');
+  };
+  go(0, true); pod.forEach((c, i) => { c.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (!swiped) play(i); })); c.addEventListener('pointerenter', e => pods.classList.toggle('hold', e.pointerType === 'mouse' && i === mid)); c.addEventListener('pointerleave', () => pods.classList.remove('hold')); });
+  $('.pods__prev').addEventListener('click', () => go(mid - 1)); $('.pods__next').addEventListener('click', () => go(mid + 1));
+  pods.addEventListener('animationend', e => { if (e.animationName === 'spot') go(mid + 1); });
+  let sx = 0; row.addEventListener('touchstart', e => { sx = e.touches[0].clientX; swiped = false; }, { passive: true });
+  row.addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 40) { swiped = true; go(mid + (d < 0 ? 1 : -1)); setTimeout(() => { swiped = false; }, 350); } }, { passive: true });
+  new IntersectionObserver(([e]) => pods.classList.toggle('run', e.isIntersecting), { threshold: .4 }).observe(row);
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { row.querySelectorAll('img').forEach(im => { im.loading = 'eager'; }); o.disconnect(); } }, { rootMargin: '600px' }).observe(row);
 
   // Phones: the long stacks are rows to swipe (styles.css), with dots that show where you are.
   $$('.swipe').forEach(row => {
