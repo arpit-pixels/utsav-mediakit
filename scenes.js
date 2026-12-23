@@ -56,13 +56,13 @@
   // How I work with brands: the plan, the walls, the house, the lights. The photographs lie exactly on the drawing.
   { const el = $('#process'), art = $('.build__art', el), v = $('canvas', art), imgs = $$('img', art), steps = $$('.step', el); let c, W, H, box, step = -1, lit = null, fromTop = 0;
     scene(el, () => !calm.matches && tall.matches, () => {
-      W = art.clientWidth; H = art.clientHeight; c = sheet(v, W, H); const tx = wide.matches ? $('.sec-head', el).getBoundingClientRect().right + 52 : 0; el.style.setProperty('--tx', tx + 'px'); // the house stays right of the words
-      const w = wide.matches ? Math.min(.95 * Math.max(W, H * 16 / 9), (Math.min(W - 20, W / 2 + half(W) * 1.14) - tx) / .588) : Math.min(W * 1.62, H * 1.5 * 16 / 9), h = w * 9 / 16;
+      W = art.clientWidth; H = art.clientHeight; c = sheet(v, W, H); const tx = wide.matches ? $('.sec-head', el).getBoundingClientRect().right + 40 : 0; el.style.setProperty('--tx', tx + 'px'); // the house stays right of the words
+      const w = wide.matches ? Math.min(.95 * Math.max(W, H * 16 / 9), (Math.min(W - 20, W / 2 + half(W) * 1.62) - tx) / .588) : Math.min(W * 1.62, H * 1.5 * 16 / 9), h = w * 9 / 16;
       box = wide.matches ? { x: tx - .345 * w, y: (H - h) / 2, w, h } : { x: W / 2 - .645 * w, y: H / 2 - .57 * h, w, h };
       el.style.setProperty('--rx', box.x + w + 'px');
       imgs.forEach(i => { i.loading = 'eager'; Object.assign(i.style, { left: box.x + 'px', top: box.y + 'px', width: w + 'px', height: h + 'px' }); });
     }, (p, speed, screens) => {
-      const plan = part(p, -.12, .24), rise = part(p, .27, .66), real = ease(part(p, .64, .76));
+      const plan = wide.matches ? part(p, -.12, .24) : part(p, -.27, .14), rise = part(p, .27, .66), real = ease(part(p, .64, .76));
       c.clearRect(0, 0, W, H); if (real < 1) House.draw(c, box, plan, rise, 1, .7 + Math.min(4, Math.abs(speed) * 10)); imgs[0].style.opacity = real.toFixed(3);
       const s = p < .3 ? 0 : p < .63 ? 1 : 2, l = p > .8; if (s !== step) { step = s; steps.forEach((e, i) => { e.classList.toggle('on', i === s); e.classList.toggle('past', i < s); }); } if (l !== lit) { lit = l; el.classList.toggle('lit', l); }
       el.style.setProperty('--p', clamp(p).toFixed(4));

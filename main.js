@@ -24,6 +24,12 @@
     off.signal.addEventListener('abort', () => clearTimeout(t)); addEventListener('blur', left, { signal: off.signal }); addEventListener('pagehide', left, { signal: off.signal }); document.addEventListener('visibilitychange', left, { signal: off.signal });
   }));
   mail.addEventListener('click', e => { if (e.target === mail || e.target.closest('.mail__x, a')) mail.close(); });
+  // Gmail and Outlook stretch one new message over the whole tab, so it opens in a window of its own, the size of a letter.
+  $$('.mail__web').forEach(a => a.addEventListener('click', e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const w = Math.min(720, screen.availWidth), h = Math.min(760, screen.availHeight), win = open(a.href, 'letter', `popup,width=${w},height=${h},left=${Math.round(screenX + (outerWidth - w) / 2)},top=${Math.round(screenY + (outerHeight - h) / 2)}`);
+    if (win) { win.opener = null; win.focus(); e.preventDefault(); } // blocked: the link opens a tab as before
+  }));
   copy.addEventListener('click', async () => {
     const s = $('.mail__copy span');
     try { await navigator.clipboard.writeText(s.textContent); copy.textContent = 'Copied'; }
